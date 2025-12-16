@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>노래방 곡 리스트</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            background-attachment: fixed;
+        }
+
+        body.dark {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            min-height: calc(100vh - 40px);
+        }
+
+        body.dark .container {
+            background: #0f3460;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        body.dark h1 {
+            color: #e94560;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        body.dark .subtitle {
+            color: #bbb;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dark-mode-toggle {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .dark-mode-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        body.dark .dark-mode-toggle {
+            background: #e94560;
+            box-shadow: 0 4px 15px rgba(233, 69, 96, 0.4);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 25px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        body.dark .search-box input {
+            background: #16213e;
+            border-color: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        /* 필터 영역 */
+        .filter-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+            flex: 1;
+            align-content: flex-start;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .filter-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        body.dark .filter-btn {
+            border-color: #e94560;
+            background: #0f3460;
+            color: #e94560;
+        }
+
+        body.dark .filter-btn.active {
+            background: #e94560;
+            color: white;
+        }
+
+        .random-btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        .random-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* 테이블 컨테이너 */
+        .table-container {
+            min-height: 600px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        body.dark th {
+            background: #e94560;
+        }
+
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        body.dark td {
+            border-bottom: 1px solid #1a1a2e;
+        }
+
+        tr:hover {
+            background: #f8f9ff;
+        }
+
+        body.dark tr:hover {
+            background: #16213e;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.2em;
+        }
+
+        .random-result {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 15px;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 15px;
+        }
+
+        body.dark .stats {
+            background: #16213e;
+        }
+
+        .stat-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 10px 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            transform: scale(1.05);
+        }
+
+        .stat-item.active {
+            background: rgba(102, 126, 234, 0.2);
+            box-shadow: 0 0 0 2px #667eea;
+        }
+
+        body.dark .stat-item:hover {
+            background: rgba(233, 69, 96, 0.1);
+        }
+
+        body.dark .stat-item.active {
+            background: rgba(233, 69, 96, 0.2);
+            box-shadow: 0 0 0 2px #e94560;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        body.dark .stat-number {
+            color: #e94560;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #888;
+        }
+
+        /* 미션곡 강조 */
+        .mission-song {
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        body.dark .mission-song {
+            color: #ff6b9d;
+        }
+
+        /* 로딩 표시 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        /* 반응형 */
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 0.85em;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .filter-row {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>노래방 곡 리스트</h1>
+        <p class="subtitle"></p>
+
+        <div class="stats">
+            <div class="stat-item active" id="statAll" onclick="filterByStatType('all')">
+                <div class="stat-number" id="totalCount">0</div>
+                <div class="stat-label">전체 곡</div>
+            </div>
+            <div class="stat-item" id="statMission" onclick="filterByStatType('mission')">
+                <div class="stat-number mission-song" id="missionCount">0</div>
+                <div class="stat-label">미션곡</div>
+            </div>
+            <div class="stat-item" id="statAvailable" onclick="filterByStatType('available')">
+                <div class="stat-number" id="availableCount">0</div>
+                <div class="stat-label">가능곡</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="dark-mode-toggle" onclick="toggleDarkMode()">다크 모드</button>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="가수 또는 곡명 검색..." onkeyup="filterSongs()">
+            </div>
+            <button class="random-btn" onclick="getRandomSong()">랜덤 노래</button>
+        </div>
+
+        <div class="random-result" id="randomResult">
+            <h3>오늘의 랜덤 추천</h3>
+            <div id="randomSongInfo"></div>
+        </div>
+
+        <div class="filter-row">
+            <div class="filters" id="filterButtons">
+                <button class="filter-btn active" data-filter="all" onclick="setFilter('all', event)">전체</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="loading" id="loading">노래 목록을 불러오는 중...</div>
+            <table id="songTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>가수</th>
+                        <th>곡명</th>
+                        <th>장르</th>
+                        <th>비고</th>
+                    </tr>
+                </thead>
+                <tbody id="songTableBody">
+                </tbody>
+            </table>
+
+            <div class="no-results" id="noResults" style="display: none;">
+                조건에 맞는 노래가 없습니다
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let songs = [];
+        let genres = [];
+        let currentFilter = 'all';
+        let currentStatFilter = 'all';
+        let filteredSongs = [];
+
+        // songs.json에서 데이터 로드
+        async function loadSongs() {
+            try {
+                const response = await fetch('songs.json');
+                if (!response.ok) {
+                    throw new Error('파일을 찾을 수 없습니다');
+                }
+                const data = await response.json();
+                
+                songs = data.songs || [];
+                genres = data.genres || [];
+                filteredSongs = [...songs];
+                
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('songTable').style.display = 'table';
+                
+                createFilterButtons();
+                displaySongs();
+            } catch (error) {
+                console.error('데이터 로드 실패:', error);
+                document.getElementById('loading').innerHTML = '노래 목록을 불러올 수 없습니다.<br><small>songs.json 파일을 확인해주세요.</small>';
+            }
+        }
+
+        // 다크모드 토글
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const btn = document.querySelector('.dark-mode-toggle');
+            if (document.body.classList.contains('dark')) {
+                btn.textContent = '라이트 모드';
+            } else {
+                btn.textContent = '다크 모드';
+            }
+        }
+
+        // 필터 버튼 생성
+        function createFilterButtons() {
+            const songGenres = [...new Set(songs.map(s => s.genre))];
+            
+            // 한글/영문 가나다순 정렬
+            songGenres.sort((a, b) => a.localeCompare(b, 'ko'));
+            
+            const filterButtons = document.getElementById('filterButtons');
+            
+            filterButtons.innerHTML = `
+                <button class="filter-btn active" data-filter="all" onclick="setFilter('all', event)">전체</button>
+                ${songGenres.map(genre => `
+                    <button class="filter-btn" data-filter="${genre}" onclick="setFilter('${genre}', event)">${genre}</button>
+                `).join('')}
+            `;
+        }
+
+        // 필터 설정
+        function setFilter(filter, event) {
+            currentFilter = filter;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            event.target.classList.add('active');
+            filterSongs();
+        }
+
+        // 통계 타입별 필터링
+        function filterByStatType(type) {
+            currentStatFilter = type;
+            
+            document.querySelectorAll('.stat-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            if (type === 'all') {
+                document.getElementById('statAll').classList.add('active');
+            } else if (type === 'mission') {
+                document.getElementById('statMission').classList.add('active');
+            } else if (type === 'available') {
+                document.getElementById('statAvailable').classList.add('active');
+            }
+            
+            filterSongs();
+        }
+
+        // 노래 필터링
+        function filterSongs() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            filteredSongs = songs.filter(song => {
+                const matchesSearch = song.artist.toLowerCase().includes(searchTerm) || 
+                                    song.title.toLowerCase().includes(searchTerm);
+                const matchesFilter = currentFilter === 'all' || song.genre === currentFilter;
+                
+                let matchesStatFilter = true;
+                if (currentStatFilter === 'mission') {
+                    matchesStatFilter = isMissionSong(song.note);
+                } else if (currentStatFilter === 'available') {
+                    matchesStatFilter = !isMissionSong(song.note);
+                }
+                
+                return matchesSearch && matchesFilter && matchesStatFilter;
+            });
+
+            displaySongs();
+        }
+
+        // 미션곡 여부 체크
+        function isMissionSong(note) {
+            return note && note.includes('미션곡');
+        }
+
+        // 노래 표시
+        function displaySongs() {
+            const tbody = document.getElementById('songTableBody');
+            const noResults = document.getElementById('noResults');
+            const table = document.getElementById('songTable');
+            
+            if (filteredSongs.length === 0) {
+                tbody.innerHTML = '';
+                table.style.display = 'none';
+                noResults.style.display = 'block';
+                noResults.innerHTML = '조건에 맞는 노래가 없습니다';
+                updateStats();
+                return;
+            }
+
+            noResults.style.display = 'none';
+            table.style.display = 'table';
+            
+            tbody.innerHTML = filteredSongs.map((song, index) => {
+                const missionClass = isMissionSong(song.note) ? 'mission-song' : '';
+                return `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td class="${missionClass}">${song.artist}</td>
+                        <td class="${missionClass}">${song.title}</td>
+                        <td>${song.genre}</td>
+                        <td class="${missionClass}">${song.note || ''}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateStats();
+        }
+
+        // 통계 업데이트
+        function updateStats() {
+            const missionCount = songs.filter(s => isMissionSong(s.note)).length;
+            const availableCount = songs.length - missionCount;
+            
+            document.getElementById('totalCount').textContent = songs.length;
+            document.getElementById('missionCount').textContent = missionCount;
+            document.getElementById('availableCount').textContent = availableCount;
+        }
+
+        // 랜덤 노래 추천
+        function getRandomSong() {
+            if (filteredSongs.length === 0) {
+                alert('조건에 맞는 노래가 없습니다!');
+                return;
+            }
+
+            const randomSong = filteredSongs[Math.floor(Math.random() * filteredSongs.length)];
+            const randomResult = document.getElementById('randomResult');
+            const randomInfo = document.getElementById('randomSongInfo');
+            
+            const missionBadge = isMissionSong(randomSong.note) ? '<span style="background:#fff; color:#e94560; padding:5px 10px; border-radius:15px; font-weight:bold;">미션곡</span>' : '';
+            
+            randomInfo.innerHTML = `
+                <h2>${randomSong.artist} - ${randomSong.title}</h2>
+                <p>장르: ${randomSong.genre} ${missionBadge}</p>
+                ${randomSong.note ? `<p>메모: ${randomSong.note}</p>` : ''}
+            `;
+            
+            randomResult.style.display = 'block';
+            randomResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // 초기 로드
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSongs();
+        });
+
+    </script>
+</body>
+</html>
